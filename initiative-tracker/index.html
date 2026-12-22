@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f3e8">
+  <meta name="description" content="A D&D initiative tracker for Dungeon Masters. Save the party, enter rolls, and follow every turn and round.">
+  <title>Turnkeep — D&D Initiative Tracker</title>
+  <link rel="icon" href="assets/die.svg">
+  <link rel="preload" as="font" href="assets/spectral-latin-600-normal.woff2" type="font/woff2" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a id="skip" href="#home">Skip to content</a>
+  <header><nav class="wrap" aria-label="Main">
+    <a class="brand" href="#home"><img alt="" src="assets/die.svg" width="39" height="44">Turnkeep</a>
+    <a class="how-link" href="#how-it-works">How it works</a>
+    <a class="preset-link" href="#presets"><span data-icon="book"></span> <span>My presets</span></a>
+    <button type="button" id="theme" aria-label="Switch theme">
+      <svg aria-hidden="true" class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9.1 9.1 0 1 0 20.8 14.3Z"/>
+        <path d="M17 2v6M14 5h6" stroke-linecap="round" stroke-width="1.5"/>
+      </svg>
+      <svg aria-hidden="true" class="sun" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+      </svg>
+    </button>
+    <a class="button secondary compact" id="open" href="#tracker">Open tracker</a>
+  </nav></header>
+  <div id="warning" role="alert" hidden>Browser storage is unavailable. Changes will only last until you reload.</div>
+  <main id="home" tabindex="-1">
+    <section class="hero wrap">
+      <div class="intro">
+        <div class="eyebrow"><i></i>D&amp;D initiative tracker</div>
+        <h1>Roll for<br><em>initiative.</em></h1>
+        <p>Save your party, enter your rolls, and see who’s up next through every round of combat.</p>
+        <div class="actions">
+          <a href="#tracker" class="button primary" id="start"><span data-icon="swords"></span><span>Start tracking</span></a>
+          <a href="#demo" class="button secondary"><span data-icon="play"></span>Try demo</a>
+        </div>
+      </div>
+      <img class="dragon dragon-night" src="assets/dragon-night.webp" width="1448" height="1086" alt="Three adventurers stand on a ridge beneath a swooping crimson dragon.">
+      <img class="dragon dragon-day" src="assets/dragon.webp" width="1448" height="1086" alt="Three adventurers stand on a ridge beneath a swooping crimson dragon.">
+    </section>
+    <section id="how-it-works" class="wrap">
+      <div class="divider" aria-hidden="true"><b>✦</b></div>
+      <div class="guide">
+        <div>
+          <h2>How it works</h2>
+          <ol>
+            <li><h3>Gather your party</h3><p>Add characters and enemies. Save a roster as a preset to use again next session.</p></li>
+            <li><h3>Enter initiative</h3><p>Enter everyone’s roll, including modifiers. The highest total goes first.</p></li>
+            <li><h3>Follow the turn order</h3><p>Advance one turn at a time. After the last combatant, a new round begins.</p></li>
+          </ol>
+        </div>
+        <section id="example" aria-label="Interactive sample encounter"></section>
+      </div>
+    </section>
+  </main>
+  <main id="tool" tabindex="-1" hidden></main>
+  <footer class="wrap"><a class="brand" href="#home"><img src="assets/die.svg" alt="" width="26" height="30">Turnkeep</a><span>D&amp;D Initiative Tracker</span></footer>
+  <dialog aria-labelledby="modal-title"></dialog>
+  <div role="status" id="toast"></div><div id="live" class="sr" role="status"></div>
+</body>
+</html>

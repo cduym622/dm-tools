@@ -1,0 +1,622 @@
+/*
+ * Player Device: same "Studio dark" product as the DM Window (src/dm/styles.css), cut down for
+ * a phone held at the table. Tokens are copied from the DM stylesheet; amber still means
+ * "the table can see this" and is used only for the live connection dot. The Player's own
+ * Character colour is the personal accent (avatar ring, Token ring).
+ */
+:root {
+  color-scheme: dark;
+
+  --app: oklch(0.155 0.004 265);
+  --surface: oklch(0.215 0.005 265);
+  --surface-2: oklch(0.25 0.005 265);
+  --surface-3: oklch(0.29 0.006 265);
+  --line: oklch(0.3 0.006 265);
+  --line-soft: oklch(1 0 0 / 0.07);
+
+  --fg: oklch(0.955 0.003 265);
+  --fg-2: oklch(0.77 0.006 265);
+  --fg-3: oklch(0.66 0.007 265);
+
+  --primary: oklch(0.94 0.004 265);
+  --primary-hover: oklch(1 0 0);
+  --on-primary: oklch(0.17 0.004 265);
+
+  --table: oklch(0.82 0.135 74);
+  --table-soft: oklch(0.82 0.135 74 / 0.13);
+  --table-line: oklch(0.82 0.135 74 / 0.4);
+
+  --danger: oklch(0.73 0.15 25);
+  --danger-soft: oklch(0.73 0.15 25 / 0.13);
+
+  --focus: oklch(0.93 0.004 265);
+
+  /* Play surfaces over the map. */
+  --stage: oklch(0.13 0.003 265);
+  --bar-bg: oklch(0.155 0.004 265 / 0.9);
+  --card-bg: oklch(0.215 0.005 265 / 0.94);
+  --edge-dark: oklch(0 0 0 / 0.5);
+  --danger-line: oklch(0.73 0.15 25 / 0.4);
+
+  /* slop-lint-disable-next-line default-font -- same family as the DM Window so both read as one product. */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  --shadow-float: 0 0 0 1px var(--line-soft), 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 8px 24px oklch(0 0 0 / 0.42),
+    0 2px 6px oklch(0 0 0 / 0.3);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 100ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The page never scrolls or bounces; only the Character list scrolls inside itself. */
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--app);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ─── Map stage ─────────────────────────────────────────────────────────── */
+
+#stage {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  background: var(--stage);
+}
+
+#stage canvas {
+  display: block;
+  touch-action: none;
+}
+
+body:not(.playing) #stage {
+  visibility: hidden;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+}
+
+/* In play the UI floats over the map and lets touches through except on its controls. */
+body.playing #root {
+  pointer-events: none;
+}
+
+body.playing #root :is(.bar, .find, .banner) {
+  pointer-events: auto;
+}
+
+/* ─── Full-screen states ────────────────────────────────────────────────── */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--safe-t) + var(--space-6)) calc(var(--safe-r) + var(--space-4)) calc(var(--safe-b) + var(--space-6))
+    calc(var(--safe-l) + var(--space-4));
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-2);
+}
+
+.status h1 {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.status p {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--surface-3);
+  border-top-color: var(--fg-2);
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── Character picker ──────────────────────────────────────────────────── */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 32rem;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.picker-head h1 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.picker-head p {
+  margin: 0;
+  color: var(--fg-2);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-lg);
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px var(--danger-line);
+  color: var(--fg);
+}
+
+.empty {
+  margin: var(--space-6) 0 0;
+  color: var(--fg-3);
+  text-align: center;
+}
+
+.chars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.char {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 68px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.char:active:not(:disabled) {
+  background: var(--surface-2);
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .char:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+}
+
+.char:disabled {
+  cursor: default;
+}
+
+.char:disabled:not([aria-busy="true"]) .avatar,
+.char:disabled:not([aria-busy="true"]) .char-name {
+  opacity: 0.45;
+}
+
+.char[aria-busy="true"] {
+  background: var(--surface-2);
+}
+
+.char-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.char-state {
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+}
+
+.char-go {
+  color: var(--fg-3);
+}
+
+/* ─── Avatar: Token image inside the Character's colour ring ─────────────── */
+
+.avatar {
+  --size: 52px;
+  flex: none;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--surface-3);
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 4px var(--edge-dark);
+  overflow: hidden;
+  margin: 4px;
+}
+
+.avatar-sm {
+  --size: 34px;
+  box-shadow:
+    0 0 0 2.5px var(--ring),
+    0 0 0 3.5px var(--edge-dark);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+.avatar-blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Play: top bar ─────────────────────────────────────────────────────── */
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--safe-t) + 60px);
+  padding: calc(var(--safe-t) + var(--space-2)) calc(var(--safe-r) + var(--space-4)) var(--space-2)
+    calc(var(--safe-l) + var(--space-3));
+  background: var(--bar-bg);
+  /* slop-lint-disable-next-line glass -- the only blurred surface: keeps the bar legible over busy map art. */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 var(--line-soft);
+}
+
+.bar-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.bar-name {
+  font-weight: 600;
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot-live {
+  background: var(--table);
+  box-shadow: 0 0 0 3px var(--table-soft);
+}
+
+.dot-wait {
+  background: var(--fg-3);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.dot-off {
+  background: var(--danger);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-full);
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px var(--danger-line);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.chip svg {
+  color: var(--danger);
+}
+
+.banner {
+  position: absolute;
+  top: calc(var(--safe-t) + 68px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - var(--space-8));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* ─── Play: messages over the map ───────────────────────────────────────── */
+
+.center-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--fg-2);
+}
+
+.center-note p {
+  margin: 0;
+  max-width: 26ch;
+  font-size: var(--text-md);
+}
+
+.card-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-t) + 76px);
+  display: flex;
+  justify-content: center;
+  padding: 0 calc(var(--safe-r) + var(--space-4)) 0 calc(var(--safe-l) + var(--space-4));
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-4);
+  border-radius: var(--r-xl);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-float);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+}
+
+/* ─── Play: bottom dock (toast + Find) ──────────────────────────────────── */
+
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 calc(var(--safe-r) + var(--space-4)) calc(var(--safe-b) + var(--space-4)) calc(var(--safe-l) + var(--space-4));
+}
+
+.find {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  font-size: var(--text-md);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.find:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .find:hover {
+    background: var(--primary-hover);
+  }
+}
+
+.toast-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.picker .toast-slot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-b) + var(--space-6));
+}
+
+.toast {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-lg);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-float);
+  font-weight: 550;
+  text-align: center;
+  max-width: 22rem;
+  animation: toast-in var(--dur-3) var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Landscape phones: tighter bars so the map keeps its height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bar {
+    min-height: calc(var(--safe-t) + 48px);
+    padding-top: calc(var(--safe-t) + var(--space-1));
+    padding-bottom: var(--space-1);
+  }
+  .banner {
+    top: calc(var(--safe-t) + 56px);
+  }
+  .card-wrap {
+    top: calc(var(--safe-t) + 60px);
+  }
+  .dock {
+    align-items: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .spinner {
+    animation: none;
+    border-top-color: var(--fg-3);
+  }
+}
